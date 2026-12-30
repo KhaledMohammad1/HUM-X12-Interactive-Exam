@@ -3604,12 +3604,21 @@
               state.mode = 'instant';
               state.instantDefaultApplied = true;
             }
-            // Clear stale saved answer/order for mid_8 so the updated index mapping applies cleanly
-            if (!parsed.mid8OrderV2Applied) {
-              if (state.answers) delete state.answers.mid_8;
-              if (state.instantGraded) delete state.instantGraded.mid_8;
-              if (state.initOrders) delete state.initOrders.mid_8;
-              state.mid8OrderV2Applied = true;
+            // Migrate saved Lec 4 ordering indices after moving Executive summary
+            // Old order: Transmittal, Covers, Acknowledgments, Table of contents,
+            // List of figures, Executive summary, Introduction, Body, Conclusions, Appendixes.
+            // New order places Executive summary at index 3.
+            if (!parsed.l4_30OrderV2Applied) {
+              const oldToNew = [0, 1, 2, 4, 5, 3, 6, 7, 8, 9];
+              const remapOrder = (order) =>
+                Array.isArray(order) ? order.map((oldIndex) => oldToNew[oldIndex] ?? oldIndex) : order;
+              if (state.answers && Array.isArray(state.answers.l4_30)) {
+                state.answers.l4_30 = remapOrder(state.answers.l4_30);
+              }
+              if (state.initOrders && Array.isArray(state.initOrders.l4_30)) {
+                state.initOrders.l4_30 = remapOrder(state.initOrders.l4_30);
+              }
+              state.l4_30OrderV2Applied = true;
             }
           }
         }
