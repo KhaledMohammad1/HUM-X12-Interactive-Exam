@@ -1,4 +1,5 @@
 name: Deploy exam site to GitHub Pages
+# Fresh runs publish one Pages artifact; avoid retrying an upload job with an existing artifact.
 
 on:
   push:
