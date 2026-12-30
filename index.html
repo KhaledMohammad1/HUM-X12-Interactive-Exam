@@ -3604,21 +3604,16 @@
               state.mode = 'instant';
               state.instantDefaultApplied = true;
             }
-            // Migrate saved Lec 4 ordering indices after moving Executive summary
-            // Old order: Transmittal, Covers, Acknowledgments, Table of contents,
-            // List of figures, Executive summary, Introduction, Body, Conclusions, Appendixes.
-            // New order places Executive summary at index 3.
-            if (!parsed.l4_30OrderV2Applied) {
-              const oldToNew = [0, 1, 2, 4, 5, 3, 6, 7, 8, 9];
-              const remapOrder = (order) =>
-                Array.isArray(order) ? order.map((oldIndex) => oldToNew[oldIndex] ?? oldIndex) : order;
-              if (state.answers && Array.isArray(state.answers.l4_30)) {
-                state.answers.l4_30 = remapOrder(state.answers.l4_30);
-              }
-              if (state.initOrders && Array.isArray(state.initOrders.l4_30)) {
-                state.initOrders.l4_30 = remapOrder(state.initOrders.l4_30);
-              }
-              state.l4_30OrderV2Applied = true;
+            // Reset only the saved Lecture 4 ordering attempt once, because its
+            // stored indices may have been created against the previous item sequence.
+            if (!parsed.l4_30OrderV3Applied) {
+              if (state.answers) delete state.answers.l4_30;
+              if (state.initOrders) delete state.initOrders.l4_30;
+              if (state.instantGraded) delete state.instantGraded.l4_30;
+              // A section-level grade includes this question, so clear the Lec 4
+              // section grade to allow a fresh, correctly mapped attempt.
+              if (state.gradedSections) delete state.gradedSections.lec4;
+              state.l4_30OrderV3Applied = true;
             }
           }
         }
